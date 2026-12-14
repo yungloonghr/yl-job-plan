@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>職務計畫書怎麼做｜操作教學</title><style>
+body{margin:0;background:#eef1f6;color:#1e2a45;font-family:'Noto Sans CJK TC','Noto Sans TC','Microsoft JhengHei',sans-serif}
+main{max-width:960px;margin:0 auto;padding:16px}h1{font-size:22px;margin:6px 0 12px}h1 em{font-style:normal;color:#ff8a00}
+video{width:100%;aspect-ratio:16/9;background:#1e2a45;border-radius:10px;display:block}
+#bar{display:flex;gap:4px;margin:10px 0}#bar button{height:10px;padding:0;border:0;border-radius:5px;background:#c5cbe0;cursor:pointer;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#ff8a00}
+section{background:#fff;border-radius:10px;padding:10px;margin-top:10px;border:2px solid transparent}section.on{border-color:#ff8a00}
+section button{font:inherit;cursor:pointer;color:inherit}.ch{display:flex;justify-content:space-between;width:100%;background:none;border:0;padding:4px 2px;font-size:17px;font-weight:700;text-align:left}
+.sub{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.sub button{border:1px solid #c5cbe0;background:#fff;border-radius:20px;padding:5px 12px;font-size:14px}.sub button.on{background:#1e2a45;border-color:#1e2a45;color:#fff}
+span{color:#7a84a3;font-weight:400;margin-left:6px}.sub button.on span{color:#c5cbe0}.ch{min-height:44px}.sub button{min-height:44px}#bar button{height:14px}</style></head><body><main>
+<h1><em>職務計畫書</em>怎麼做</h1><video id="v" controls playsinline preload="metadata" src="tutorial.mp4"></video><div id="bar"></div><div id="list"></div></main><script>
+const C=[{"t": 0.02, "name": "第一部份　職務追蹤首頁說明", "sub": [{"t": 19.39, "name": "執行流程"}, {"t": 39.25, "name": "追蹤清單"}]}, {"t": 49.25, "name": "第二部份　職務計畫書填寫說明", "sub": [{"t": 59.99, "name": "階段目標"}, {"t": 68.09, "name": "工作面向"}, {"t": 79.95, "name": "內容與成果"}, {"t": 91.02, "name": "參考範例"}, {"t": 107.52, "name": "儲存草稿"}, {"t": 115.55, "name": "面談紀錄與簽名"}]}, {"t": 134.55, "name": "第三部份　三階段評分填寫說明", "sub": [{"t": 137.05, "name": "三階段總覽"}, {"t": 144.62, "name": "成果檢核與評語"}, {"t": 168.85, "name": "階段結論"}]}],END=193.63,v=document.getElementById('v'),f=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const go=t=>{const s=()=>{v.currentTime=t;v.play().catch(()=>{});paint()};v.readyState?s():v.addEventListener('loadedmetadata',s,{once:true})};
+const el=(tag,html,fn)=>{const e=document.createElement(tag);e.innerHTML=html;if(fn)e.onclick=fn;return e};
+const rows=C.map((c,i)=>{const len=(C[i+1]?C[i+1].t:END)-c.t;
+ const seg=el('button','<i></i>',()=>go(c.t));seg.style.flex=len;seg.title=c.name;seg.setAttribute('aria-label',c.name);document.getElementById('bar').append(seg);
+ const sec=el('section','');const h=el('button',c.name+'<span>'+f(c.t)+'</span>',()=>go(c.t));h.className='ch';const sub=el('div','');sub.className='sub';
+ const subs=c.sub.map(s=>{const b=el('button',s.name+'<span>'+f(s.t)+'</span>',()=>go(s.t));sub.append(b);return[s.t,b]});sec.append(h,sub);document.getElementById('list').append(sec);
+ return{t:c.t,len,fill:seg.firstChild,sec,subs}});
+function paint(){const t=v.currentTime;rows.forEach(r=>{const on=t>=r.t&&t<r.t+r.len;r.sec.classList.toggle('on',on);r.fill.style.width=Math.max(0,Math.min(1,(t-r.t)/r.len))*100+'%';
+ r.subs.forEach(([s,b],k)=>b.classList.toggle('on',on&&t>=s&&(!r.subs[k+1]||t<r.subs[k+1][0])))})}
+v.addEventListener('timeupdate',paint);v.addEventListener('seeked',paint);paint();
+</script></body></html>

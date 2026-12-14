@@ -786,6 +786,9 @@ details.plandoc[open]>summary .tg .ic{transform:rotate(180deg)}
 .mh{font-size:15px}
 .mh-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin:6px 0 16px}
 .mh-hd h2{margin:0 0 4px;color:#1B2733}
+.mh-hdb{display:flex;gap:8px;flex-wrap:wrap}.mh-hdb .btn{min-height:44px}
+.dlg.vid{max-width:1000px;padding:16px 18px}.dlg.vid a.btn{text-decoration:none}.vid-fr{width:100%;height:min(72vh,720px);border:0;border-radius:10px;background:#eef1f6;display:block}
+@media(max-width:600px){.mask.vidm{padding:0}.dlg.vid{max-width:none;height:100%;max-height:none;border-radius:0;display:flex;flex-direction:column}.dlg.vid .vid-fr{flex:1;height:auto}}
 .mh-sum{margin:0;color:#4A5866}.mh-sum .mh-late{color:#8F1B10}
 .mh-wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
 .mh-wrap:has(.mh-detail[hidden]){grid-template-columns:minmax(0,1fr)}
@@ -2075,6 +2078,8 @@ function signerName(c, part){
    who：hr 需要人資處理｜mgr 等待主管填寫｜none 等待中（不需任何人動作）｜done 已完成
    純函式：只讀案件（與選填的主管物件），不存任何狀態；判斷重用 caseDone／nextItem／rvOpen／evalReady／canExtend。
    mgr：人資端可傳入 Admin.mgrOf(c)。傳入 null＝主管清單找不到；主管連結已撤銷時也歸給人資（蓁蓁 2026-12-11 確認）。主管端不需傳。 */
+/* 主管端操作講解影片（2026-12-14）：章節播放頁與 index.html 放在同一個 GitHub Pages 資料夾；留空＝不顯示按鈕 */
+const TUTORIAL_URL = 'tutorial.html';
 const HR_LOOKAHEAD = 14;   // 預計評核日前幾天（含逾期）提醒人資開啟階段評核
 const EXT_FIX_REASON = c => { const l=c.stages[c.stages.length-1].label; return '延長觀察未建立延長階段：請解鎖'+l+'評核，由主管重新送出'; };
 function whoseTurn(c, mgr){
@@ -2108,6 +2113,7 @@ if(DEMO) $('#modeBadge').classList.add('demo');
    圖示（內嵌 SVG）
    ===================================================================== */
 const IC = {
+  play:'<circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/>',
   user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
   users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
   building:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/>',
@@ -3366,6 +3372,13 @@ var MgrHome; MgrHome = {
       <div class="mf-ph"><div class="mf-g"><div class="mf-lab">職務計畫書</div><ol class="mf-row">${F.slice(0,3).map(st).join('')}</ol></div>
         <div class="mf-g"><div class="mf-lab">階段性評核</div><ol class="mf-row" start="4">${F.slice(3).map((x,i)=>st(x,i+3)).join('')}</ol></div></div></section>`;
   },
+  /* 操作講解影片：彈窗內嵌章節播放頁（iframe），關閉彈窗時 iframe 移除＝影片停止；不讀寫任何資料 */
+  videoDlg(){
+    Modal.open(`<div class="dlg-hd"><span class="dlg-ic">${ic('play',20)}</span><h2>操作講解影片</h2></div>
+      <iframe class="vid-fr" src="${esc(TUTORIAL_URL)}" title="職務計畫書操作講解影片" allow="fullscreen" allowfullscreen></iframe>
+      <div class="dlg-ft"><a class="btn o" href="${esc(TUTORIAL_URL)}" target="_blank" rel="noopener">在新分頁開啟</a><button class="btn" data-close>關閉</button></div>`,{wide:true,label:'操作講解影片'});
+    const m=$('#modal'); if(m){ m.classList.add('vidm'); m.querySelector('.dlg').classList.add('vid'); }
+  },
   setFlow(open){ this._flowOpen=!!open; this.render();
     if(open){ window.scrollTo(0,0); const f=$('#mhFlow'); if(f) f.focus(); } else { const b=$('#flowBtn'); if(b) b.focus(); } },
   /* 目前進度欄的短名稱：現在進行到哪一項 */
@@ -3424,7 +3437,7 @@ var MgrHome; MgrHome = {
     $('#app').innerHTML=`<section class="cm mh">${fo?this.flowBand():''}
     <div class="mh-hd"><div><h2>團隊追蹤清單</h2>
       <p class="mh-sum">目前追蹤 ${n.all} 位員工，${act} 項待你處理${late?`，<b class="mh-late">其中 ${late} 項已逾期</b>`:''}。</p></div>
-      <button class="btn o ${fo?'on':''}" id="flowBtn" aria-expanded="${fo}" aria-controls="mhFlow">${ic('info',16)}流程說明</button></div>
+      <div class="mh-hdb"><button class="btn o ${fo?'on':''}" id="flowBtn" aria-expanded="${fo}" aria-controls="mhFlow">${ic('info',16)}流程說明</button>${TUTORIAL_URL?`<button class="btn o" id="vidBtn" aria-haspopup="dialog">${ic('play',16)}操作影片</button>`:''}</div></div>
     <div class="cm-bar">
       <div class="cm-chips" role="group" aria-label="依類型篩選">${chip('all','全部',n.all)}${TYPES.filter(t=>n[t]).map(t=>chip(t,t==='PIP改善'?'PIP':t,n[t])).join('')}</div>
       <div class="search cm-search">${ic('search')}<input id="cq" type="search" aria-label="搜尋姓名或部門" placeholder="搜尋姓名或部門" value="${esc(this.q)}"></div>
@@ -3433,6 +3446,7 @@ var MgrHome; MgrHome = {
     document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ this.f=b.dataset.f; this.render(); });
     $('#flowBtn').onclick=()=>this.setFlow(!fo);
     if($('#flowX')) $('#flowX').onclick=()=>this.setFlow(false);
+    if($('#vidBtn')) $('#vidBtn').onclick=()=>this.videoDlg();
     $('#cq').oninput=e=>{ this.q=e.target.value; this.cards(); };
     this.cards();
   },
