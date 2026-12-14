@@ -786,6 +786,7 @@ details.plandoc[open]>summary .tg .ic{transform:rotate(180deg)}
 .mh{font-size:15px}
 .mh-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin:6px 0 16px}
 .mh-hd h2{margin:0 0 4px;color:#1B2733}
+.mh-who{color:#0F766E}
 .mh-hdb{display:flex;gap:8px;flex-wrap:wrap}.mh-hdb .btn{min-height:44px}
 .dlg.vid{max-width:1000px;padding:16px 18px}.dlg.vid a.btn{text-decoration:none}.vid-fr{width:100%;height:min(72vh,720px);border:0;border-radius:10px;background:#eef1f6;display:block}
 @media(max-width:600px){.mask.vidm{padding:0}.dlg.vid{max-width:none;height:100%;max-height:none;border-radius:0;display:flex;flex-direction:column}.dlg.vid .vid-fr{flex:1;height:auto}}
@@ -3435,7 +3436,7 @@ var MgrHome; MgrHome = {
     const chip=(f,label,num)=>`<button class="cm-chip ${this.f===f?'on':''}" data-f="${f}" aria-pressed="${this.f===f}">${label}<b>${num}</b></button>`;
     const fo=this.planDocOpen();
     $('#app').innerHTML=`<section class="cm mh">${fo?this.flowBand():''}
-    <div class="mh-hd"><div><h2>團隊追蹤清單</h2>
+    <div class="mh-hd"><div><h2>${this.m&&this.m.name?`<span class="mh-who">${esc(this.m.name)} 主管</span>的`:''}團隊追蹤清單</h2>
       <p class="mh-sum">目前追蹤 ${n.all} 位員工，${act} 項待你處理${late?`，<b class="mh-late">其中 ${late} 項已逾期</b>`:''}。</p></div>
       <div class="mh-hdb"><button class="btn o ${fo?'on':''}" id="flowBtn" aria-expanded="${fo}" aria-controls="mhFlow">${ic('info',16)}流程說明</button>${TUTORIAL_URL?`<button class="btn o" id="vidBtn" aria-haspopup="dialog">${ic('play',16)}操作影片</button>`:''}</div></div>
     <div class="cm-bar">
